@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Irregular Verb Test</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:0 auto;padding:16px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #333;padding:4px 6px;text-align:left}
+th{background:#eee}
+input{width:100%;box-sizing:border-box;padding:4px;font-size:15px}
+tr.ok{background:#d4f5d4} tr.bad{background:#f8d4d4}
+.sol{font-size:12px;color:#b00}
+button{font-size:16px;padding:8px 16px;margin:12px 4px 12px 0}
+#nota{font-size:24px;font-weight:bold}
+</style></head><body>
+<h1>IRREGULAR VERB LIST <span id="pt"></span></h1>
+<p>Rellena los 3 huecos de cada línea. Si fallas uno, la línea entera cuenta como mala.</p>
+<table><thead><tr><th>#</th><th>INFINITIVE</th><th>PAST SIMPLE</th><th>PAST PARTICIPLE</th><th>MEANING</th></tr></thead><tbody id="t"></tbody></table>
+<button id="go">Corregir</button><button id="next" style="display:none">Pasar a la parte 2 →</button><button onclick="location.reload()">Empezar de nuevo</button>
+<div id="nota"></div>
+<script>
+const P1=[["be","was / were","been","ser / estar"],["become","became","become","llegar a ser"],["begin","began","begun","empezar, comenzar"],["bite","bit","bitten","morder"],["break","broke","broken","romper"],["bring","brought","brought","traer / llevar"],["build","built","built","construir"],["burn","burnt, burned","burnt, burned","quemar / arder"],["buy","bought","bought","comprar"],["can","could","----------","poder"],["catch","caught","caught","coger, atrapar"],["choose","chose","chosen","elegir, escoger"],["come","came","come","venir, llegar"],["cost","cost","cost","costar"],["cut","cut","cut","cortar"],["do","did","done","hacer"],["draw","drew","drawn","dibujar"],["dream","dreamt","dreamt","soñar"],["drink","drank","drunk","beber"],["drive","drove","driven","conducir"],["eat","ate","eaten","comer"],["fall","fell","fallen","caerse"],["feed","fed","fed","alimentar"],["feel","felt","felt","sentir"],["fight","fought","fought","luchar"],["find","found","found","encontrar"],["fly","flew","flown","volar"],["forget","forgot","forgotten","olvidar"],["freeze","froze","frozen","helar, congelar"],["get","got","got","conseguir, obtener"],["give","gave","given","dar"],["go","went","gone","ir"],["grow","grew","grown","crecer / cultivar"],["have","had","had","tener / haber"],["hear","heard","heard","oír"],["hide","hid","hidden","esconder"],["hit","hit","hit","golpear / chocar"],["hold","held","held","sostener / aguantar"],["hurt","hurt","hurt","herir / doler"],["keep","kept","kept","conservar / mantener"],["know","knew","known","saber, conocer"]];
+const P2=[["learn","learnt, learned","learnt, learned","aprender"],["leave","left","left","dejar (abandonar)"],["lend","lent","lent","prestar"],["let","let","let","dejar (permitir)"],["lose","lost","lost","perder"],["make","made","made","hacer, fabricar"],["mean","meant","meant","significar"],["meet","met","met","encontrarse / quedar con"],["pay","paid","paid","pagar"],["put","put","put","poner, colocar"],["read","read","read","leer"],["ride","rode","ridden","montar"],["ring","rang","rung","sonar"],["run","ran","run","correr"],["say","said","said","decir"],["see","saw","seen","ver"],["sell","sold","sold","vender"],["send","sent","sent","enviar"],["shine","shone","shone","brillar"],["shoot","shot","shot","disparar"],["shut","shut","shut","cerrar (fuertemente)"],["sing","sang","sung","cantar"],["sit","sat","sat","sentarse"],["sleep","slept","slept","dormir"],["speak","spoke","spoken","hablar"],["spell","spelt","spelt","deletrear"],["spend","spent","spent","gastar"],["stand","stood","stood","estar de pie / colocar"],["steal","stole","stolen","robar"],["swim","swam","swum","nadar"],["swing","swung","swung","balancearse"],["take","took","taken","llevarse / coger"],["teach","taught","taught","enseñar"],["tell","told","told","decir (contar)"],["think","thought","thought","pensar"],["throw","threw","thrown","arrojar, lanzar"],["understand","understood","understood","entender, comprender"],["wake","woke","woken","despertar"],["wear","wore","worn","llevar puesto"],["win","won","won","ganar"],["write","wrote","written","escribir"]];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ").trim();
+const parts=s=>s.replace(/\(.*?\)/g,"").split(/[\/,]/).map(norm).filter(Boolean);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let part=1,rows=[],okTotal=0,start=0;
+function render(){
+  const V=part==1?P1:P2;start=part==1?0:P1.length;rows=[];t.innerHTML="";
+  pt.textContent="— Parte "+part+"/2";go.disabled=false;next.style.display="none";
+  V.forEach((v,i)=>{
+    const cols=[0,1,2,3].filter(c=>!/^-+$/.test(v[c]));
+    const blanks=shuffle(cols.slice()).slice(0,3);
+    const tr=document.createElement("tr");
+    tr.innerHTML="<td>"+(start+i+1)+"</td>";
+    const inputs=[];
+    for(let c=0;c<4;c++){
+      const td=document.createElement("td");
+      if(blanks.includes(c)){const inp=document.createElement("input");inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;td.appendChild(inp);inputs.push([c,inp,td])}
+      else td.textContent=v[c];
+      tr.appendChild(td);
+    }
+    t.appendChild(tr);rows.push({v,tr,inputs});
+  });
+  scrollTo(0,0);
+}
+go.onclick=()=>{
+  let ok=0;
+  rows.forEach(r=>{
+    let good=true;
+    r.inputs.forEach(([c,inp,td])=>{
+      const alts=parts(r.v[c]),u=parts(inp.value);
+      if(!(u.length>0&&u.every(x=>alts.includes(x)))){good=false;const d=document.createElement("div");d.className="sol";d.textContent=r.v[c];td.appendChild(d)}
+      inp.disabled=true;
+    });
+    r.tr.className=good?"ok":"bad";if(good)ok++;
+  });
+  okTotal+=ok;
+  nota.textContent="Parte "+part+": "+(ok/rows.length*10).toFixed(1)+" / 10 ("+ok+" de "+rows.length+")"+(part==2?"  ·  TOTAL: "+(okTotal/(P1.length+P2.length)*10).toFixed(1)+" / 10":"");
+  go.disabled=true;
+  if(part==1)next.style.display="";
+  scrollTo(0,document.body.scrollHeight);
+};
+next.onclick=()=>{part=2;nota.textContent="";render()};
+render();
+</script></body></html>
